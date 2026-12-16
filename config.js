@@ -1,12 +1,8 @@
 /* ==========================================================
    إعدادات المنصة
-   ----------------------------------------------------------
-   لو الملف ده فاضي، الموقع ولوحة التحكم بيشتغلوا في الوضع
-   التجريبي (البيانات على الجهاز بس).
-   لما تحط رابط Supabase والمفتاح، بيشتغلوا على قاعدة البيانات.
    ========================================================== */
 
 window.MADA_CONFIG = {
-  supabaseUrl: "",   // مثال: https://abcdefgh.supabase.co
-  supabaseKey: ""    // المفتاح العام (anon public)
+  supabaseUrl: "https://zmppnlffuzkjewfdalrj.supabase.co",
+  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptcHBubGZmdXpramV3ZmRhbHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0Mjg4NzUsImV4cCI6MjExMzAwNDg3NX0.8_VLBwuhk3RbeAEoCeZDP-ucqavmHB48KjkhJ-JzJKs"
 };

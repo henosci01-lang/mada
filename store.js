@@ -77,6 +77,31 @@
     });
   }
 
+  function signUp(email, password, name) {
+    if (!LIVE) {
+      var demo = demoState();
+      var u = { id: uid(), email: email, name: name || email, role: 'writer', active: true };
+      demo.members = (demo.members || []).concat([u]);
+      saveDemo(demo);
+      setSession({ demo: true, user: { id: u.id, email: u.email }, profile: u });
+      return Promise.resolve(getSession());
+    }
+    return api('/auth/v1/signup', {
+      method: 'POST',
+      body: JSON.stringify({ email: email, password: password, data: { name: name || email } })
+    }).then(function (d) {
+      if (!d || !d.access_token) {
+        var e = new Error('الحساب اتعمل. افتحي إيميلك وأكدي الحساب، وبعدها سجّلي دخول.');
+        e.needsConfirm = true;
+        throw e;
+      }
+      setSession({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user });
+      return loadProfile(d.user).then(function (p) {
+        var s = getSession(); s.profile = p; setSession(s); return s;
+      });
+    });
+  }
+
   function signOut() { setSession(null); }
 
   function loadProfile(user) {
@@ -321,6 +346,7 @@
     fetchAll: fetchAll,
     toSiteModel: toSiteModel,
     signIn: signIn,
+    signUp: signUp,
     signOut: signOut,
     currentUser: currentUser,
     getSession: getSession,

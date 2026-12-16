@@ -263,28 +263,61 @@
       '</div>';
   }
 
+  var authMode = 'login';
   function loginView(err) {
+    var signup = authMode === 'signup';
     root.innerHTML =
       '<div class="login-wrap"><div class="login">' +
-        '<div class="brand2"><svg viewBox="0 0 40 40" fill="none" style="width:32px;height:32px"><path d="M5 29 Q20 7 35 29" stroke="#276598" stroke-width="2.7" stroke-linecap="round"/><circle cx="20" cy="18.4" r="3.3" fill="#276598"/></svg><b>مدى</b></div>' +
-        '<h1>دخول لوحة التحكم</h1>' +
+        '<div class="brand2"><svg viewBox="0 0 40 40" fill="none" style="width:32px;height:32px"><path d="M5 29 Q20 7 35 29" stroke="#8C4553" stroke-width="2.7" stroke-linecap="round"/><circle cx="20" cy="18.4" r="3.3" fill="#8C4553"/></svg><b>مدى</b></div>' +
+        '<h1>' + (signup ? 'حساب جديد' : 'دخول لوحة التحكم') + '</h1>' +
         (err ? '<div class="notice n-err">' + esc(err) + '</div>' : '') +
         (DB.live ? '' : '<div class="notice n-demo">الوضع التجريبي شغّال. ادخلي بأي كلمة سر.</div>') +
-        '<div class="fw"><label>البريد الإلكتروني</label><input id="em" type="email" placeholder="name@example.com" value="' + (DB.live ? '' : 'heno.sci.01@gmail.com') + '"></div>' +
+        (signup ? '<div class="fw"><label>الاسم</label><input id="nm" placeholder="اسمك"></div>' : '') +
+        '<div class="fw"><label>البريد الإلكتروني</label><input id="em" type="email" placeholder="name@example.com" value="' + (DB.live || signup ? '' : 'heno.sci.01@gmail.com') + '"></div>' +
         '<div class="fw"><label>كلمة السر</label><input id="pw" type="password" placeholder="••••••••"></div>' +
-        '<button class="btn btn-p" id="go">دخول</button>' +
+        '<button class="btn btn-p" id="go">' + (signup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
+        '<div style="text-align:center;margin-top:16px;font-size:12.5px;color:#55466E">' +
+          (signup ? 'عندك حساب؟ <a href="#" id="tog" style="color:#8C4553;font-weight:600">سجّلي دخول</a>'
+                  : 'معندكش حساب؟ <a href="#" id="tog" style="color:#8C4553;font-weight:600">اعملي واحد</a>') +
+        '</div>' +
       '</div></div>';
+    document.getElementById('tog').onclick = function (ev) {
+      ev.preventDefault(); authMode = signup ? 'login' : 'signup'; loginView();
+    };
     var submit = function () {
       var em = document.getElementById('em').value.trim();
       var pw = document.getElementById('pw').value;
-      if (!em) return toast('اكتبي البريد', true);
-      Store.signIn(em, pw).then(function (s) {
-        ME = s.profile;
-        go('#/dash'); route();
-      }).catch(function (e) { loginView(e.message || 'حصل خطأ في الدخول'); });
+      if (!em || !pw) return toast('البريد وكلمة السر مطلوبين', true);
+      if (signup) {
+        var nm = document.getElementById('nm').value.trim();
+        if (pw.length < 6) return toast('كلمة السر ٦ حروف على الأقل', true);
+        Store.signUp(em, pw, nm).then(function (ses) {
+          ME = ses.profile;
+          if (ME && ME.active === false) { pendingView(); return; }
+          go('#/dash'); route();
+        }).catch(function (e) {
+          if (e.needsConfirm) { authMode = 'login'; loginView(e.message); return; }
+          loginView(e.message || 'مقدرناش نعمل الحساب');
+        });
+      } else {
+        Store.signIn(em, pw).then(function (ses) {
+          ME = ses.profile;
+          if (ME && ME.active === false) { pendingView(); return; }
+          go('#/dash'); route();
+        }).catch(function (e) { loginView(e.message || 'حصل خطأ في الدخول'); });
+      }
     };
     document.getElementById('go').onclick = submit;
     document.getElementById('pw').onkeydown = function (e) { if (e.key === 'Enter') submit(); };
+  }
+
+  function pendingView() {
+    root.innerHTML =
+      '<div class="login-wrap"><div class="login">' +
+        '<h1>حسابك مستني موافقة</h1>' +
+        '<p class="hint" style="text-align:center;margin-bottom:16px">الحساب اتعمل، بس لسه محتاج موافقة مسؤول الفريق قبل ما تقدر تكتب أو تنشر.</p>' +
+        '<a class="btn" href="#/logout" style="width:100%;justify-content:center">خروج</a>' +
+      '</div></div>';
   }
 
   /* ---------------- لوحة الحالة ---------------- */
@@ -834,6 +867,7 @@
       var s = Store.getSession();
       if (s && s.profile) ME = s.profile; else { loginView(); return; }
     }
+    if (ME && ME.active === false) { pendingView(); return; }
     try {
       if (h.indexOf('article/') === 0) return await editorView(h.slice(8));
       if (routes[h]) return await routes[h]();
