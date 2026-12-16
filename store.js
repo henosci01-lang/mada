@@ -12,6 +12,14 @@
   var DEMO_KEY = 'mada_demo_v4';
   var TOKEN_KEY = 'mada_session';
 
+  /* لو الإعدادات اتوصلت والسيرفر شغّال، أي جلسة تجريبية قديمة تتشال */
+  if (LIVE) {
+    try {
+      var _old = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
+      if (_old && _old.demo) localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+  }
+
   /* ---------------- جلسة ---------------- */
   function getSession() {
     try { return JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); } catch (e) { return null; }

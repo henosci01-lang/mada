@@ -78,6 +78,10 @@
         delete payload.comments;
         delete payload.__isNew;
         if (a.__isNew) {
+          delete payload.id;              /* السيرفر هو اللي بيولّد الـ uuid */
+          delete payload.created_at;
+          var me = Store.currentUser();
+          if (!payload.author_id && me && me.id) payload.author_id = me.id;
           var out = await api(T + 'articles', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
           return (out && out[0]) || a;
         }
@@ -216,7 +220,11 @@
           },
           body: file
         });
-        if (!r.ok) throw new Error('فشل رفع الصورة (' + r.status + ')');
+        if (!r.ok) {
+          var _t = '';
+          try { _t = await r.text(); } catch (e) {}
+          throw new Error('فشل رفع الصورة (' + r.status + ') ' + _t);
+        }
         return cfg.url + '/storage/v1/object/public/media/' + path;
       }
     };
