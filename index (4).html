@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المدوّنة العلمية</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ---------- شاشة الحساب الجديد ---------- */
+  .authx-msg{margin:0 0 18px;padding:12px 15px;font-size:13.5px;line-height:1.85;background:var(--paper-2);border-inline-start:2px solid #A8452E;color:var(--ink-2)}
+  .authx-msg.ok{border-inline-start-color:var(--brand);background:var(--brand-tint)}
+  .authx-msg b{font-weight:600}
+  .authx-alt{margin-top:16px;text-align:center;font-size:13px;color:var(--muted)}
+  .authx-alt a{color:var(--brand);font-weight:600;border-bottom:1px solid currentColor}
+  .auth .btn[disabled]{opacity:.55;cursor:default}
+
+  /* ---------- موبايل: هوامش للشاشات + هيدر نضيف ---------- */
+  @media(max-width:480px){
+    body .auth{padding-inline:18px}
+    header.mast .mast-mid{row-gap:2px}
+    header.mast .wordmark{min-width:0}
+    header.mast nav.main{flex:1 0 100%;flex-wrap:wrap;overflow:visible;justify-content:flex-start;padding:6px 0 9px;row-gap:2px}
+    header.mast nav.main a{padding:6px 9px;font-size:12.5px}
+    header.mast .mast-actions .mbtn{padding:6px 12px;font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div style="text-align:center">
+    <svg class="intro-mark" viewBox="0 0 40 40">
+      <path class="arc" d="M5 29 Q20 7 35 29"/>
+      <circle class="dot" cx="20" cy="18.4" r="2.5"/>
+    </svg>
+    <div class="intro-word" id="introWord">المدوّنة العلمية</div>
+    <div class="intro-sub">EST. 2026</div>
+  </div>
+</div>
+
+<header class="mast">
+  <div class="mast-rule"></div>
+  <div class="wrap">
+    <div class="mast-issue mono">
+      <div class="l">
+        <span><b>العدد ٠١</b></span>
+        <span class="hide-s">ديسمبر ٢٠٢٦</span>
+      </div>
+      <span class="hide-s">Probably written at 2 a.m.</span>
+    </div>
+    <div class="mast-mid">
+      <a class="wordmark" href="#/">
+        <svg class="mk" viewBox="0 0 40 40" fill="none">
+          <path d="M5 29 Q20 7 35 29" stroke="#276598" stroke-width="2.7" stroke-linecap="round"/>
+          <circle cx="20" cy="18.4" r="3.3" fill="#276598"/>
+        </svg>
+        <div><b id="wm">المدوّنة العلمية</b><i id="wmsub">Where science finds its voice</i></div>
+      </a>
+      <nav class="main" id="nav"></nav>
+      <div class="mast-actions">
+        <a class="mbtn" href="#/login">دخول</a>
+      </div>
+    </div>
+    <div class="mast-rule2"></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="col" style="max-width:300px">
+        <h5>عن المنصة</h5>
+        <p style="font-size:13px;color:var(--muted);margin:0;line-height:1.9">A science magazine, made by people who should probably be studying.</p>
+      </div>
+      <div class="col"><h5>التصنيفات</h5><a href="#/section/Articles">مقالات</a><a href="#/section/Stories">قصص</a><a href="#/section/Social">بوستات سوشيال</a></div>
+      <div class="col"><h5>المنصة</h5><a href="#/suggest">اقترح موضوع</a><a href="#/signup">حساب جديد</a></div>
+    </div>
+    <div class="colophon mono">
+      <span id="footName">المدوّنة العلمية</span>
+      <span>العدد ٠١ · ديسمبر ٢٠٢٦</span>
+    </div>
+    <div class="sig" title="Hana">Hana</div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="data.js"></script>
+<script>
+window.__boot = function(){
+  if(typeof ARTICLES === 'undefined'){
+    document.getElementById('app').innerHTML = '<div class="wrap page"><h1>فيه مشكلة في ملف data.js</h1><p class="lead">غالباً فاصلة ناقصة بين مقالين أو علامة تنصيص زيادة.</p></div>';
+    return;
+  }
+  var app = document.getElementById('app');
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  var num = function(n){ return String(n).split('').map(function(d){ return AR[+d]; }).join(''); };
+  var pad = function(n){ return n<10 ? '٠'+num(n) : num(n); };
+  var byId = function(id){ return ARTICLES.filter(function(a){return a.id===id;})[0]; };
+  var seriesById = function(id){ return (typeof SERIES!=='undefined'?SERIES:[]).filter(function(x){return x.id===id;})[0]; };
+  var inSeries = function(sid){ return ARTICLES.filter(function(a){return a.series===sid;}).sort(function(x,y){return (x.ep||0)-(y.ep||0);}); };
+
+  /* wordmark */
+  var nm = SITE.name;
+  document.getElementById('wm').textContent = nm;
+  document.getElementById('introWord').textContent = nm;
+  document.getElementById('footName').textContent = nm;
+  document.title = nm;
+  document.getElementById('wmsub').textContent = SITE.tagline || '';
+  if(nm.length > 9) document.getElementById('wm').style.fontSize = '23px';
+  if(nm.length <= 5) document.getElementById('wm').style.fontSize = '36px';
+
+  /* intro */
+  var intro = document.getElementById('intro'), seen=false;
+  try { seen = sessionStorage.getItem('intro')==='1'; } catch(e){}
+  try { if(location.search.indexOf('nointro')>-1) seen = true; } catch(e){}
+  if(seen) intro.classList.add('done');
+  else setTimeout(function(){ intro.classList.add('done'); try{sessionStorage.setItem('intro','1');}catch(e){} }, 3300);
+
+  var I = {
+    heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.7-1.7a5 5 0 10-7.1 7.1l8.8 8.8 8.8-8.8a5 5 0 000-7.1z"/></svg>',
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.9 8.9 0 01-4-.9L3 21l1.9-4.9A8.4 8.4 0 013.5 11.5 8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z"/></svg>'
+  };
+
+  function nav(active){
+    document.getElementById('nav').innerHTML =
+      '<a href="#/" class="'+(active==='home'?'on':'')+'">الرئيسية</a>' +
+      SECTIONS.map(function(s){ return '<a href="#/section/'+encodeURIComponent(s.key)+'" class="'+(active===s.key?'on':'')+'">'+esc(s.key)+'</a>'; }).join('') +
+      '<a href="#/archive" class="'+(active==='archive'?'on':'')+'">الأرشيف</a>' +
+      '<a href="#/suggest" class="'+(active==='suggest'?'on':'')+'">اقترح موضوع</a>';
+  }
+
+  function entry(a, i){
+    var ser = a.series ? seriesById(a.series) : null;
+    return '<a class="entry" href="#/post/'+encodeURIComponent(a.id)+'">' +
+      '<div class="media"><img src="'+a.cover+'" alt=""></div>' +
+      '<div class="kick mono"><em>'+pad(i)+'</em><span>'+esc(a.sub||a.section)+'</span><span>·</span><span>'+esc(a.read)+'</span></div>' +
+      '<h3>'+esc(a.title)+'</h3>' +
+      '<p>'+esc(a.excerpt)+'</p>' +
+      (ser ? '<div class="serie mono">من سلسلة: '+esc(ser.title)+' · الحلقة '+num(a.ep||1)+'</div>' : '') +
+      '<div class="by mono"><span>'+esc(a.author)+'</span><span class="dot"></span><span>'+esc(a.date)+'</span>' +
+        '<span class="dot"></span><span>'+a.likes+' ♥</span>' +
+        '<span class="dot"></span><span>'+a.comments.length+' تعليق</span></div>' +
+    '</a>';
+  }
+
+  function sidebar(active){
+    var c={}; ARTICLES.forEach(function(a){ c[a.section]=(c[a.section]||0)+1; });
+    var h='<aside class="side"><div class="side-h mono"><span>التصنيفات</span></div><ul class="cat-tree">';
+    SECTIONS.forEach(function(s){
+      h+='<li><a href="#/section/'+encodeURIComponent(s.key)+'" class="'+(active===s.key?'on':'')+'"><span class="n">'+pad(ARTICLES.filter(function(a){return a.section===s.key;}).length)+'</span>'+esc(s.key)+'<span class="c">'+pad(c[s.key]||0)+'</span></a>';
+      if(s.subs.length){
+        h+='<ul class="sub" style="list-style:none;margin:0;padding-inline-start:18px">';
+        s.subs.forEach(function(sub){
+          h+='<li><a href="#/sub/'+encodeURIComponent(sub)+'" class="'+(active===sub?'on':'')+'">'+esc(sub)+'<span class="c">'+pad(ARTICLES.filter(function(a){return a.sub===sub;}).length)+'</span></a></li>';
+        });
+        h+='</ul>';
+      }
+      h+='</li>';
+    });
+    h+='</ul>';
+    if(typeof SERIES!=='undefined' && SERIES.length){
+      h+='<div class="side-h mono" style="margin-top:26px"><span>السلاسل</span></div><ul class="cat-tree">';
+      SERIES.forEach(function(se){
+        h+='<li><a href="#/series/'+encodeURIComponent(se.id)+'" class="'+(active===se.id?'on':'')+'"><span class="n">'+pad(inSeries(se.id).length)+'</span>'+esc(se.title)+'<span class="c">'+pad(inSeries(se.id).length)+'</span></a></li>';
+      });
+      h+='</ul>';
+    }
+    h+='<div class="cta"><h4>عندك فكرة؟</h4><p>اقترح موضوع أو سلسلة، والفريق يشوفها ويوافق عليها قبل النشر.</p><a href="#/suggest">اقترح موضوع</a></div></aside>';
+    return h;
+  }
+
+  function home(){
+    nav('home');
+    var feat = ARTICLES[0], rest = ARTICLES.slice(1);
+    app.innerHTML =
+      '<section class="wrap lead reveal">' +
+        '<div class="lead-label mono"><span>المقال الرئيسي</span></div>' +
+        '<a class="feature" href="#/post/'+encodeURIComponent(feat.id)+'">' +
+          '<img src="'+feat.cover+'" alt=""><div class="veil"></div>' +
+          '<div class="txt"><div class="kick mono"><span>'+esc(feat.sub)+'</span><span>·</span><span>'+esc(feat.read)+'</span></div>' +
+          '<h1>'+esc(feat.title)+'</h1><p>'+esc(feat.excerpt)+'</p></div>' +
+        '</a>' +
+      '</section>' +
+      '<div class="wrap layout">' + sidebar('') +
+        '<div><div class="sec-head"><h2>أحدث المواد</h2><a class="more mono" href="#/archive">الكل ←</a></div>' +
+        '<div class="entries">' + rest.map(function(a,i){ return entry(a,i+2); }).join('') + '</div></div>' +
+      '</div>';
+  }
+
+  function listing(kind, value){
+    var list = ARTICLES.filter(function(a){ return kind==='section' ? a.section===value : a.sub===value; });
+    nav(kind==='section'?value:'');
+    app.innerHTML =
+      '<div class="wrap" style="padding-top:32px"><div class="sec-head"><h2>'+esc(value)+'</h2><span class="mono" style="color:var(--faint)">'+pad(list.length)+' مادة</span></div></div>' +
+      '<div class="wrap layout">'+sidebar(value)+'<div><div class="entries">' +
+        (list.length ? list.map(function(a,i){return entry(a,i+1);}).join('') : '<p style="padding:50px 0;color:var(--muted)">لسه مفيش محتوى في التصنيف ده.</p>') +
+      '</div></div></div>';
+  }
+
+  function seriesPage(id){
+    var se = seriesById(id);
+    if(!se){ app.innerHTML='<div class="wrap page" style="text-align:center">السلسلة غير موجودة. <a href="#/" style="color:var(--brand)">الرئيسية</a></div>'; return; }
+    var eps = inSeries(id);
+    nav(id);
+    app.innerHTML =
+      '<div class="wrap page reveal"><div class="crumbs mono"><a href="#/">الرئيسية</a><span>/</span><span>سلاسل</span></div>' +
+      '<div class="kick mono" style="color:var(--brand);margin-bottom:10px">سلسلة · '+num(eps.length)+' حلقة</div>' +
+      '<h1>'+esc(se.title)+'</h1><p class="lead">'+esc(se.desc)+'</p>' +
+      '<div class="eps">' + eps.map(function(a,i){
+        return '<a class="ep" href="#/post/'+encodeURIComponent(a.id)+'">' +
+          '<span class="epn mono">'+num(a.ep||i+1)+'</span>' +
+          '<span class="ept"><b>'+esc(a.title)+'</b><i class="mono">'+esc(a.read)+' · '+esc(a.date)+'</i></span>' +
+          '<span class="epgo mono">←</span></a>';
+      }).join('') + '</div></div>';
+  }
+
+  function archive(){
+    nav('archive');
+    var list = ARTICLES.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    var rows = list.map(function(a,i){
+      var ser = a.series ? seriesById(a.series) : null;
+      return '<a class="arow" href="#/post/'+encodeURIComponent(a.id)+'">' +
+        '<span class="mono an">'+pad(i+1)+'</span>' +
+        '<span class="at"><b>'+esc(a.title)+'</b><i class="mono">'+esc(a.section)+(a.sub?' / '+esc(a.sub):'')+(ser?' · '+esc(ser.title):'')+' · '+esc(a.date)+'</i></span>' +
+        '<span class="mono ay">'+esc(a.author)+'</span></a>';
+    }).join('');
+    app.innerHTML = '<div class="wrap page reveal"><h1>الأرشيف</h1><p class="lead">كل حاجة اتنشرت على المنصة، مرتبة من الأحدث.</p><div class="alist">'+rows+'</div></div>';
+  }
+
+  function post(id){
+    var a = byId(id);
+    if(!a){ app.innerHTML='<div class="wrap page" style="text-align:center">المقال غير موجود. <a href="#/" style="color:var(--brand)">الرئيسية</a></div>'; return; }
+    nav(a.section);
+    var body = a.body.map(function(r){
+      if(r[0]==='h4') return '<h4>'+esc(r[1])+'</h4>';
+      if(r[0]==='ul') return '<ul>'+r[1].map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul>';
+      if(r[0]==='fig') return '<figure class="fig"><img src="'+r[1]+'" alt=""><figcaption>'+esc(r[2])+'</figcaption></figure>';
+      return '<p>'+esc(r[1])+'</p>';
+    }).join('');
+    var cmts = a.comments.length ? a.comments.map(function(c){
+      return '<div class="cmt"><div class="ch"><span class="cn">'+esc(c.name)+'</span><span class="ct">'+esc(c.time)+'</span></div><p>'+esc(c.text)+'</p></div>';
+    }).join('') : '<p style="color:var(--muted);font-size:14px;padding:16px 0">لسه مفيش تعليقات.</p>';
+
+    var serBox = '';
+    if(a.series){
+      var se = seriesById(a.series), eps = inSeries(a.series);
+      serBox = '<div class="serbox"><div class="serhead mono">سلسلة · '+esc(se.title)+'</div><div class="serlist">' +
+        eps.map(function(x){
+          var on = x.id===a.id;
+          return '<a class="seritem'+(on?' on':'')+'" href="#/post/'+encodeURIComponent(x.id)+'"><span class="mono">'+num(x.ep||1)+'</span> '+esc(x.title)+'</a>';
+        }).join('') + '</div></div>';
+    }
+
+    app.innerHTML =
+      '<article class="wrap article reveal">' +
+        '<div class="crumbs mono"><a href="#/">الرئيسية</a><span>/</span><a href="#/section/'+encodeURIComponent(a.section)+'">'+esc(a.section)+'</a>'+(a.sub?'<span>/</span><a href="#/sub/'+encodeURIComponent(a.sub)+'">'+esc(a.sub)+'</a>':'')+'</div>' +
+        '<div class="kick mono"><span>'+esc(a.sub||a.section)+'</span><span>·</span><span>'+esc(a.read)+'</span></div>' +
+        '<h1>'+esc(a.title)+'</h1>' +
+        '<div class="meta mono"><span class="who">'+esc(a.author)+'</span><span>·</span><span>'+esc(a.date)+'</span><span>·</span><span>'+esc(a.read)+'</span></div>' +
+        '<div class="hero-img"><img src="'+a.cover+'" alt=""></div>' +
+        serBox +
+        '<div class="prose">'+body+'</div>' +
+        '<div class="actions"><button class="like" id="likeBtn">'+I.heart+'<span id="likeN">'+a.likes+'</span></button>' +
+          '<span class="mono" style="color:var(--faint)">'+pad(a.comments.length)+' تعليق</span>' +
+          '<a class="like" href="#/suggest" style="margin-inline-start:auto">اقترح موضوع</a></div>' +
+        '<div class="comments"><h4>التعليقات</h4>'+cmts+
+          '<div class="cmt-form"><textarea rows="2" placeholder="اكتب تعليقك…"></textarea><button class="btn btn-p" style="flex-shrink:0">إرسال</button></div>' +
+        '</div></article>';
+    var b = document.getElementById('likeBtn');
+    b.onclick = function(){ b.classList.toggle('on'); document.getElementById('likeN').textContent = a.likes + (b.classList.contains('on')?1:0); };
+  }
+
+  function suggest(){
+    nav('suggest');
+    app.innerHTML =
+      '<div class="wrap page reveal"><h1>اقترح موضوع</h1>' +
+      '<p class="lead">فكرة مقال، أو سلسلة، أو قصة تستاهل تتحكي؟ اكتبها هنا. الفريق بيراجع الاقتراحات كل أسبوع.</p>' +
+      '<div class="panel"><div class="row2">' +
+        '<div class="fw"><label class="fld">عنوان الاقتراح</label><input type="text" placeholder="مثال: سلسلة عن طرق قياس السمية"></div>' +
+        '<div class="fw"><label class="fld">النوع</label><select><option>موضوع</option><option>سلسلة</option><option>قصة</option><option>بوست سوشيال</option></select></div>' +
+      '</div>' +
+      '<div class="fw"><label class="fld">اشرح الفكرة</label><textarea rows="4" placeholder="الفكرة في سطرين، وليه تستاهل تتنشر."></textarea></div>' +
+      '<button class="btn btn-p">إرسال الاقتراح</button></div>' +
+      '<div class="sec-head" style="margin-top:40px"><h2 style="font-size:20px">اقتراحات الفريق</h2></div>' +
+      '<div class="sugg-list">' + SUGGESTIONS.map(function(s){
+        return '<div class="sugg"><div class="v"><b>'+s.votes+'</b><span>صوت</span></div>' +
+          '<div style="flex:1"><div class="st">'+esc(s.title)+'</div><p class="sd">'+esc(s.desc)+'</p></div>' +
+          '<span class="ty">'+esc(s.type)+'</span></div>';
+      }).join('') + '</div></div>';
+  }
+
+  function login(){
+    nav('');
+    app.innerHTML =
+      '<div class="wrap auth reveal"><h1>دخول</h1>' +
+      '<p class="sub">للحسابات الموجودة. القارئ بيدخل يقرا، والكاتب بيدخل يكتب.</p>' +
+      authTabs('login') +
+      '<div class="fw"><label class="fld">البريد الإلكتروني</label><input id="li-em" type="email" placeholder="name@example.com"></div>' +
+      '<div class="fw"><label class="fld">كلمة السر</label><input id="li-pw" type="password" placeholder="••••••••"></div>' +
+      '<div class="authx-msg" id="li-msg" style="display:none"></div>' +
+      '<button class="btn btn-p btn-block" id="li-go">دخول</button>' +
+      '<div class="note">معندكش حساب؟ <a href="#/signup">اعمل حساب قارئ أو كاتب من هنا</a>.</div></div>';
+    wireTabs();
+
+    var emEl = document.getElementById('li-em'),
+        pwEl = document.getElementById('li-pw'),
+        goEl = document.getElementById('li-go'),
+        msgEl = document.getElementById('li-msg');
+
+    function say(t, ok){
+      msgEl.textContent = t;
+      msgEl.className = 'authx-msg' + (ok ? ' ok' : '');
+      msgEl.style.display = 'block';
+    }
+
+    function submit(){
+      var em = emEl.value.trim(), pw = pwEl.value;
+      msgEl.style.display = 'none';
+      if(!em || !pw){ say('اكتب بريدك وكلمة السر.'); return; }
+      goEl.disabled = true; goEl.textContent = 'بندخل…';
+      Store.signIn(em, pw).then(function(ses){
+        var p = (ses && ses.profile) || {};
+        if(p.role === 'reader'){
+          goEl.disabled = false; goEl.textContent = 'دخول';
+          say('إنت داخل كقارئ. تقدر تقرا عادي من غير ما تدخل أصلاً.', true);
+          return;
+        }
+        if(p.active === false){
+          goEl.disabled = false; goEl.textContent = 'دخول';
+          say('حسابك لسه مستني تفعيل إدارة المنصة. تقدر تقرا عادي في الوقت ده.', true);
+          return;
+        }
+        location.href = 'admin.html';
+      }).catch(function(e){
+        goEl.disabled = false; goEl.textContent = 'دخول';
+        console.error(e);
+        say('البريد أو كلمة السر مش مظبوطين. جرّب تاني.');
+      });
+    }
+
+    goEl.onclick = submit;
+    pwEl.onkeydown = function(e){ if(e.key === 'Enter') submit(); };
+  }
+
+  /* ---------- تابات الدخول / الحساب الجديد ---------- */
+  function authTabs(mode){
+    return '<div class="tabs">' +
+      '<button type="button" data-tab="login" class="'+(mode==='login'?'on':'')+'">دخول</button>' +
+      '<button type="button" data-tab="signup" class="'+(mode==='signup'?'on':'')+'">حساب جديد</button>' +
+    '</div>';
+  }
+  function wireTabs(){
+    var bs = document.querySelectorAll('.auth .tabs button[data-tab]');
+    for(var i=0;i<bs.length;i++){
+      bs[i].onclick = function(){ location.hash = '#/' + this.getAttribute('data-tab'); };
+    }
+  }
+
+  /* ---------- حساب جديد: قارئ ولا كاتب ---------- */
+  function pickBtn(role, title, sub){
+    return '<button type="button" class="btn btn-block" data-role="'+role+'" style="display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:15px 16px;margin-bottom:10px;line-height:1.5;border:1.5px solid rgba(20,40,90,.28);border-radius:12px;background:#fff">' +
+      '<span style="flex:1;min-width:0">' +
+      '<b style="display:block;font-size:15px">'+title+'</b>' +
+      '<span style="display:block;font-size:12.5px;font-weight:400;opacity:.7;margin-top:4px">'+sub+'</span>' +
+      '</span>' +
+      '<span style="font-size:18px;opacity:.45;line-height:1">‹</span>' +
+    '</button>';
+  }
+
+  function signup(){
+    nav('');
+    app.innerHTML =
+      '<div class="wrap auth reveal"><h1>حساب جديد</h1>' +
+      '<p class="sub">إنت هنا عشان تقرا، ولا عشان تكتب؟</p>' +
+      '<div id="su-pick">' +
+        pickBtn('reader','بقرا','حساب قارئ — بيدخل على طول، مفيش انتظار.') +
+        pickBtn('writer','بكتب','حساب كاتب — بيتفعّل بموافقة إدارة المنصة.') +
+      '</div>' +
+      '<div id="su-body" style="display:none"></div>' +
+      '<div class="authx-alt" id="su-alt">عندك حساب بالفعل؟ <a href="#/login">سجّل دخول</a></div></div>';
+
+    var bs = document.querySelectorAll('#su-pick [data-role]');
+    for(var i=0;i<bs.length;i++){
+      bs[i].onclick = function(){ suForm(this.getAttribute('data-role') === 'reader'); };
+    }
+  }
+
+  function suForm(isReader){
+    var pickEl = document.getElementById('su-pick');
+    var bodyEl = document.getElementById('su-body');
+    pickEl.style.display = 'none';
+    bodyEl.style.display = 'block';
+    bodyEl.innerHTML =
+      '<div class="note">' + (isReader
+        ? 'حساب قارئ: بتقرا كل حاجة عادي، ومفيش موافقة مستنية.'
+        : 'حساب كاتب: بتكتب وتبعت للمراجعة. مش هتقدر تنشر غير لما إدارة المنصة تفعّلك.') + '</div>' +
+      '<div class="fw"><label class="fld">الاسم</label><input id="su-nm" type="text" autocomplete="name" placeholder="اسمك"></div>' +
+      '<div class="fw"><label class="fld">البريد الإلكتروني</label><input id="su-em" type="email" autocomplete="email" placeholder="name@example.com"></div>' +
+      '<div class="fw"><label class="fld">كلمة السر</label><input id="su-pw" type="password" autocomplete="new-password" placeholder="••••••••"></div>' +
+      (isReader ? '' :
+        '<div class="fw"><label class="fld">رقم الموبايل (اختياري)</label><input id="su-ph" type="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>' +
+        '<div class="fw"><label class="fld">عايز تكتب عن إيه؟ (اختياري)</label><input id="su-pitch" type="text" placeholder="سطر واحد يكفي"></div>') +
+      '<div class="authx-msg" id="su-msg" style="display:none"></div>' +
+      '<button class="btn btn-p btn-block" id="su-go">' + (isReader ? 'إنشاء حساب قارئ' : 'إنشاء حساب كاتب') + '</button>' +
+      '<div class="authx-alt"><a href="#" id="su-back">رجوع للاختيار</a></div>';
+
+    document.getElementById('su-back').onclick = function(ev){ ev.preventDefault(); signup(); };
+
+    var nmEl = document.getElementById('su-nm'),
+        emEl = document.getElementById('su-em'),
+        pwEl = document.getElementById('su-pw'),
+        goEl = document.getElementById('su-go'),
+        msgEl = document.getElementById('su-msg');
+
+    function say(text, ok){
+      msgEl.textContent = text;
+      msgEl.className = 'authx-msg' + (ok ? ' ok' : '');
+      msgEl.style.display = 'block';
+    }
+    function quiet(){ msgEl.style.display = 'none'; msgEl.className = 'authx-msg'; }
+
+    function finished(em, needsConfirm){
+      var head = needsConfirm
+        ? 'بعتنالك رسالة تأكيد على <bdi><b>' + esc(em) + '</b></bdi>. افتح بريدك واضغط اللينك عشان الحساب يشتغل.'
+        : (isReader ? 'حسابك جاهز. أهلاً بيك في مدى.' : 'حسابك اتسجل.');
+      var tail = isReader
+        ? ''
+        : (needsConfirm
+            ? ' وبعد ما تأكّد، تقدر تقرا المنصة عادي. الكتابة بتفتح لما إدارة المنصة تفعّلك.'
+            : ' تقدر تقرا المنصة عادي زي أي حد. الكتابة بتفتح لما إدارة المنصة تفعّلك.');
+      bodyEl.innerHTML =
+        '<div class="authx-msg ok">' + head + tail + '</div>' +
+        '<a class="btn btn-p btn-block" href="#/">ابدأ القراءة</a>';
+      document.getElementById('su-alt').innerHTML = isReader
+        ? 'عايز تكتب كمان؟ <a href="#/signup">اعمل حساب كاتب</a>.'
+        : 'عندك حساب بالفعل؟ <a href="#/login">سجّل دخول</a>.';
+    }
+
+    function submit(){
+      var nm2 = nmEl.value.trim(), em = emEl.value.trim(), pw = pwEl.value;
+      quiet();
+      if(!nm2){ say(isReader ? 'اكتب اسمك.' : 'اكتب اسمك — هو اللي هيظهر على مقالاتك.'); nmEl.focus(); return; }
+      if(!em){ say('اكتب بريدك الإلكتروني.'); emEl.focus(); return; }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ say('صيغة البريد مش مظبوطة. اكتبه بالشكل ده: name@example.com'); emEl.focus(); return; }
+      if(!pw){ say('اختار كلمة سر للحساب.'); pwEl.focus(); return; }
+      if(pw.length < 6){ say('كلمة السر قصيرة — ٦ حروف أو أرقام على الأقل.'); pwEl.focus(); return; }
+
+      goEl.disabled = true; goEl.textContent = 'بنجهّز الحساب…';
+      var phEl = document.getElementById('su-ph'), ptEl = document.getElementById('su-pitch');
+      var extra = { phone: phEl ? phEl.value.trim() : '', pitch: ptEl ? ptEl.value.trim() : '' };
+      Store.signUp(em, pw, nm2, isReader ? 'reader' : 'writer', extra).then(function(){
+        finished(em, false);
+      }).catch(function(e){
+        console.error(e);
+        var m = String((e && e.message) || '');
+        goEl.disabled = false; goEl.textContent = isReader ? 'إنشاء حساب قارئ' : 'إنشاء حساب كاتب';
+
+        if(e && e.needsConfirm){ finished(em, true); return; }
+        if(/already registered|already been registered|already exists|user already/i.test(m)){
+          say('البريد ده عليه حساب بالفعل. سجّل دخول من تاب «دخول»، ولو مش فاكر كلمة السر كلّم إدارة المنصة.');
+        } else if(/password/i.test(m) && /(short|weak|least|characters|pwned|strength)/i.test(m)){
+          say('كلمة السر ضعيفة. جرّب واحدة أطول، فيها حروف وأرقام.');
+        } else if(/email/i.test(m) && /(invalid|valid|format)/i.test(m)){
+          say('البريد الإلكتروني مش مقبول. اتأكد منه وجرّب تاني.');
+        } else if(/rate limit|too many|after \d+ second/i.test(m)){
+          say('محاولات كتير ورا بعض. استنى دقيقة وجرّب تاني.');
+        } else if(/signups? not allowed|signups? (are )?disabled|not enabled/i.test(m)){
+          say('التسجيل مقفول دلوقتي. كلّم إدارة المنصة.');
+        } else {
+          say('مقدرناش نعمل الحساب دلوقتي. جرّب تاني بعد شوية.');
+        }
+      });
+    }
+
+    goEl.onclick = submit;
+    pwEl.onkeydown = function(e){ if(e.key === 'Enter') submit(); };
+  }
+
+
+  function route(){
+    var h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    window.scrollTo(0,0);
+    if(h.indexOf('post/')===0) return post(h.slice(5));
+    if(h.indexOf('series/')===0) return seriesPage(h.slice(7));
+    if(h.indexOf('section/')===0) return listing('section', h.slice(8));
+    if(h.indexOf('sub/')===0) return listing('sub', h.slice(4));
+    if(h==='archive') return archive();
+    if(h==='suggest') return suggest();
+    if(h==='login') return login();
+    if(h==='signup') return signup();
+    return home();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+};
+</script>
+<script>
+Store.init().then(function(){ window.__boot(); })
+          .catch(function(e){ console.error(e); window.__boot(); });
+</script>
+</body>
+</html>
