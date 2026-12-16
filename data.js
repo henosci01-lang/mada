@@ -4,7 +4,7 @@
 
 var SITE = {
   name: "مدى",
-  tagline: "منصة الفريق العلمي"
+  tagline: "Where science finds its voice"
 };
 
 // التصنيفات الرئيسية، وتحت كل واحد تصنيفاته الفرعية

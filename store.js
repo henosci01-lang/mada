@@ -9,7 +9,7 @@
   var LIVE = !!(CFG.supabaseUrl && CFG.supabaseKey);
   var BASE = (CFG.supabaseUrl || '').replace(/\/+$/, '');
   var KEY = CFG.supabaseKey || '';
-  var DEMO_KEY = 'mada_demo_v3';
+  var DEMO_KEY = 'mada_demo_v4';
   var TOKEN_KEY = 'mada_session';
 
   /* ---------------- جلسة ---------------- */
@@ -150,7 +150,7 @@
     return {
       articles: A, categories: secs, series: series,
       suggestions: (window.SUGGESTIONS || []).map(function (s) { var o = JSON.parse(JSON.stringify(s)); o.status = 'approved'; return o; }),
-      settings: { siteName: 'مدى', tagline: 'منصة الفريق العلمي', palette: 'navy' },
+      settings: { siteName: 'مدى', tagline: 'Where science finds its voice', palette: 'navy' },
       members: [{ id: 'me', email: 'heno.sci.01@gmail.com', password: '', name: 'هنا وائل', name_en: 'Hana Wael', role: 'owner', active: true }],
       invites: []
     };
@@ -218,7 +218,7 @@
     });
     var SITE = {
       name: (st.settings && st.settings.siteName) || 'مدى',
-      tagline: (st.settings && st.settings.tagline) || 'منصة الفريق العلمي'
+      tagline: (st.settings && st.settings.tagline) || 'Where science finds its voice'
     };
     var SUGGESTIONS = (st.suggestions || []).filter(function (s) { return s.status !== 'rejected'; })
       .map(function (s) { return { title: s.title, desc: s.desc || '', type: s.type || 'موضوع', votes: s.votes || 0 }; });
