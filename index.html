@@ -279,12 +279,12 @@ window.__boot = function(){
     nav('');
     app.innerHTML =
       '<div class="wrap auth reveal"><h1>دخول الأعضاء</h1>' +
-      '<p class="sub">الحساب للأعضاء المدعوين فقط. لو معندكش حساب، كلّم مسؤول الفريق.</p>' +
-      '<div class="tabs"><button class="on">دخول</button><button>حساب جديد</button></div>' +
+      '<p class="sub">لو عندك حساب سجّل دخول، ولو معندكش اعمل حساب جديد وابدأ تكتب.</p>' +
+      '<div class="tabs"><button class="on">دخول</button><button onclick="location.href=\'admin.html\'">حساب جديد</button></div>' +
       '<div class="fw"><label class="fld">البريد الإلكتروني</label><input type="email" placeholder="name@example.com"></div>' +
       '<div class="fw"><label class="fld">كلمة السر</label><input type="password" placeholder="••••••••"></div>' +
       '<button class="btn btn-p btn-block">دخول</button>' +
-      '<div class="note">الأعضاء الجدد بياخدوا إنفيتيشن من مسؤول الفريق. بعد ما تكتب مسودتك، بتراجع قبل النشر.</div></div>';
+      '<div class="note">بعد ما تكتب مسودتك، بتراجع قبل النشر.</div></div>';
   }
 
   function route(){
