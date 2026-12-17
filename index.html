@@ -271,8 +271,27 @@ window.__boot = function(){
         '<div class="comments"><h4>التعليقات</h4>'+cmts+
           '<div class="cmt-form"><textarea rows="2" placeholder="اكتب تعليقك…"></textarea><button class="btn btn-p" style="flex-shrink:0">إرسال</button></div>' +
         '</div></article>';
-    var b = document.getElementById('likeBtn');
-    b.onclick = function(){ b.classList.toggle('on'); document.getElementById('likeN').textContent = a.likes + (b.classList.contains('on')?1:0); };
+    var b = document.getElementById('likeBtn'), nEl = document.getElementById('likeN');
+var LK = 'mada_likes', store = {};
+try { store = JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) {}
+var liked = !!store[a.id], base = (a.likes || 0);
+function paintLike() { b.classList.toggle('on', liked); nEl.textContent = base + (liked ? 1 : 0); }
+paintLike();
+b.onclick = function () {
+  if (liked) return;
+  liked = true; store[a.id] = 1;
+  try { localStorage.setItem(LK, JSON.stringify(store)); } catch (e) {}
+  paintLike();
+  var CFG = window.MADA_CONFIG || {};
+  if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
+  fetch(String(CFG.supabaseUrl).replace(/\/+$/, '') + '/rest/v1/rpc/like_article', {
+    method: 'POST',
+    headers: { apikey: CFG.supabaseKey, 'Content-Type': 'application/json', Authorization: 'Bearer ' + CFG.supabaseKey },
+    body: JSON.stringify({ p_article: a.id })
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (n) {
+    if (typeof n === 'number' && n > 0) { base = n - 1; paintLike(); }
+  }).catch(function () {});
+}; document.getElementById('likeN').textContent = a.likes + (b.classList.contains('on')?1:0); };
   }
 
   function suggest(){
